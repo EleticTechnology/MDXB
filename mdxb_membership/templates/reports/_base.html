@@ -1,0 +1,197 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body.reports-page #content { padding: 20px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-card.brand   { border-top: 4px solid #c8102e; }
+  .kpi-card.success { border-top: 4px solid #16a34a; }
+  .kpi-card.warning { border-top: 4px solid #f59e0b; }
+  .kpi-card.danger  { border-top: 4px solid #dc2626; }
+  .kpi-card.info    { border-top: 4px solid #0284c7; }
+  .kpi-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 6px;
+  }
+
+  .reports-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 900px) { .reports-row { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .panel h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #c8102e;
+    border-bottom: 2px solid #c8102e;
+    padding-bottom: 6px;
+  }
+  .panel-actions { float: left; }
+  .panel-actions .btn,
+  .btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: #c8102e;
+    color: #fff !important;
+    text-decoration: none;
+    font-size: 13px;
+    border: 0;
+    cursor: pointer;
+  }
+  .btn.secondary { background: #6b7280; }
+  .btn.success   { background: #16a34a; }
+  .btn.danger    { background: #dc2626; }
+  .btn.outline {
+    background: #fff; color: #c8102e !important;
+    border: 1px solid #c8102e;
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th,
+  .data-table td {
+    padding: 10px 8px;
+    text-align: right;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+  }
+  .data-table tr:hover td { background: #fafafa; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger  { background: #fee2e2; color: #991b1b; }
+  .badge-info    { background: #dbeafe; color: #1e40af; }
+  .badge-neutral { background: #e5e7eb; color: #374151; }
+
+  .reports-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .reports-toolbar .spacer { flex: 1; }
+
+  .breadcrumbs-nav { margin-bottom: 16px; font-size: 13px; }
+  .breadcrumbs-nav a { color: #c8102e; text-decoration: none; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #9ca3af;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e5e7eb;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 10px 18px;
+    color: #6b7280;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    color: #c8102e;
+    border-bottom-color: #c8102e;
+    font-weight: 600;
+  }
+  .nav-tab:hover { color: #c8102e; }
+</style>
+{% endblock %}
+
+{% block bodyclass %}reports-page{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">الإدارة</a>
+  &rsaquo; <a href="{% url 'reports:dashboard' %}">التقارير</a>
+  {% block report_breadcrumb %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="nav-tabs">
+  <a href="{% url 'reports:dashboard' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+    لوحة المعلومات
+  </a>
+  <a href="{% url 'reports:members_report' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'members_report' %}active{% endif %}">
+    تقرير الأعضاء
+  </a>
+  <a href="{% url 'reports:revenue_report' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'revenue_report' %}active{% endif %}">
+    الإيرادات
+  </a>
+  <a href="{% url 'reports:overdue_report' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'overdue_report' %}active{% endif %}">
+    المتأخرات
+  </a>
+  <a href="{% url 'reports:accounting_report' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'accounting_report' %}active{% endif %}">
+    الميزان السنوي
+  </a>
+  <a href="{% url 'reports:cash_queue' %}"
+     class="nav-tab {% if request.resolver_match.url_name == 'cash_queue' %}active{% endif %}">
+    موافقات الكاش
+  </a>
+</div>
+
+{% block report_content %}{% endblock %}
+{% endblock %}

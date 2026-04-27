@@ -1,0 +1,108 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}الميزان السنوي | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="reports-toolbar">
+  <form method="get" style="display:flex;gap:8px;align-items:center">
+    <label>السنة:</label>
+    <select name="year" onchange="this.form.submit()"
+            style="padding:6px 10px;border:1px solid #d1d5db;border-radius:4px">
+      {% for y in available_years %}
+      <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <span class="spacer"></span>
+  <a class="btn outline" href="{% url 'reports:export_accounting' %}?year={{ current_year }}">تصدير Excel</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card brand">
+    <div class="kpi-label">عدد الفواتير المُصدَرة</div>
+    <div class="kpi-value">{{ summary.invoices_count|intcomma }}</div>
+  </div>
+  <div class="kpi-card info">
+    <div class="kpi-label">إجمالي المُصدَر</div>
+    <div class="kpi-value">{{ summary.issued_total|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">إجمالي المُحصَّل</div>
+    <div class="kpi-value">{{ summary.paid_total|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card danger">
+    <div class="kpi-label">المتأخر / غير المدفوع</div>
+    <div class="kpi-value">{{ summary.unpaid_total|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">الملغية</div>
+    <div class="kpi-value">{{ summary.cancelled_total|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">نسبة التحصيل السنوية</div>
+    <div class="kpi-value">{{ summary.collection_rate }}%</div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:24px">
+  <h3>الميزان المالي - {{ summary.year }}</h3>
+  <table class="data-table" style="max-width:600px">
+    <tbody>
+      <tr>
+        <th>إجمالي الفواتير المُصدَرة</th>
+        <td style="text-align:left"><strong>{{ summary.issued_total|floatformat:2|intcomma }} AED</strong></td>
+      </tr>
+      <tr>
+        <td style="padding-right:24px;color:#16a34a">— المُحصَّل</td>
+        <td style="text-align:left;color:#16a34a">{{ summary.paid_total|floatformat:2|intcomma }} AED</td>
+      </tr>
+      <tr>
+        <td style="padding-right:24px;color:#dc2626">— غير المدفوع</td>
+        <td style="text-align:left;color:#dc2626">{{ summary.unpaid_total|floatformat:2|intcomma }} AED</td>
+      </tr>
+      <tr>
+        <td style="padding-right:24px;color:#9ca3af">— الملغية</td>
+        <td style="text-align:left;color:#9ca3af">{{ summary.cancelled_total|floatformat:2|intcomma }} AED</td>
+      </tr>
+      <tr style="background:#f9fafb">
+        <th>نسبة التحصيل</th>
+        <td style="text-align:left">
+          <span class="badge
+            {% if summary.collection_rate >= 90 %}badge-success
+            {% elif summary.collection_rate >= 70 %}badge-warning
+            {% else %}badge-danger{% endif %}" style="font-size:14px">
+            {{ summary.collection_rate }}%
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="margin-top:24px">
+  <h3>المُحصَّلات حسب الطريقة - {{ summary.year }}</h3>
+  <table class="data-table" style="max-width:600px">
+    <thead>
+      <tr>
+        <th>الطريقة</th>
+        <th>عدد المعاملات</th>
+        <th>الإجمالي</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in summary.by_method %}
+      <tr>
+        <td>{{ m.method }}</td>
+        <td>{{ m.count }}</td>
+        <td><strong>{{ m.total|floatformat:2|intcomma }} AED</strong></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="empty-state">لا دفعات في هذه السنة</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

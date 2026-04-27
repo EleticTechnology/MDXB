@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "الاشتراك الشهري" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-brand-red">
+                <h4 class="mb-0"><i class="bi bi-arrow-repeat"></i> {% trans "الاشتراك التلقائي الشهري" %}</h4>
+            </div>
+            <div class="card-body p-4">
+                {% if active_subscription %}
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-check-circle"></i> {% trans "اشتراكك نشط" %}</h5>
+                        <p class="mb-0">
+                            {% trans "الحالة:" %} <strong>{{ active_subscription.get_status_display }}</strong><br>
+                            {% trans "التجديد القادم:" %} <strong>{{ active_subscription.current_period_end|date:"Y-m-d" }}</strong>
+                            ({% trans "بعد" %} {{ active_subscription.renews_in_days }} {% trans "يوم" %})<br>
+                            {% if active_subscription.cancel_at_period_end %}
+                                <span class="text-warning">{% trans "سيتوقف في نهاية الفترة الحالية." %}</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{% url 'payments:billing_portal' %}" class="btn btn-yellow">
+                            <i class="bi bi-credit-card-2-front"></i> {% trans "إدارة بطاقة الدفع / الفواتير" %}
+                        </a>
+                        {% if not active_subscription.cancel_at_period_end %}
+                        <form method="post" action="{% url 'payments:cancel_subscription' active_subscription.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger"
+                                    onclick="return confirm('{% trans "هل أنت متأكد من إلغاء الاشتراك؟" %}')">
+                                <i class="bi bi-x-circle"></i> {% trans "إلغاء الاشتراك" %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="bi bi-stars brand-red" style="font-size:3rem"></i>
+                        <h3 class="mt-3">{% trans "اشتراك تلقائي شهري" %}</h3>
+                        <div class="display-4 my-3">
+                            {{ monthly_fee }} <small class="fs-5">AED / {% trans "شهر" %}</small>
+                        </div>
+                        <ul class="list-unstyled my-4">
+                            <li><i class="bi bi-check-circle text-success"></i> {% trans "خصم تلقائي شهرياً من بطاقتك" %}</li>
+                            <li><i class="bi bi-check-circle text-success"></i> {% trans "إيقاف فوري في أي وقت" %}</li>
+                            <li><i class="bi bi-check-circle text-success"></i> {% trans "إيصال إلكتروني لكل دفعة" %}</li>
+                            <li><i class="bi bi-check-circle text-success"></i> {% trans "تجديد آلي للبطاقة سنوياً" %}</li>
+                        </ul>
+                        <form method="post" action="{% url 'payments:start_subscription' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-brand btn-lg px-5">
+                                <i class="bi bi-rocket-takeoff"></i> {% trans "ابدأ الاشتراك الآن" %}
+                            </button>
+                        </form>
+                        <small class="text-muted d-block mt-2">{% trans "ستنتقل إلى صفحة الدفع الآمن من Stripe." %}</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

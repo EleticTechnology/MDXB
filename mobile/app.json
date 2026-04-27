@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "MDXB Membership",
+    "slug": "mdxb-membership",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/icon.png",
+    "scheme": "mdxb",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./src/assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#c8102e"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ae.almerrikh.membership",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "تحتاج التطبيق إذن للوصول إلى الصور لرفع وثائقك.",
+        "NSCameraUsageDescription": "تحتاج التطبيق إذن للكاميرا لالتقاط الوثائق.",
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": ["ar", "en"]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./src/assets/adaptive-icon.png",
+        "backgroundColor": "#c8102e"
+      },
+      "package": "ae.almerrikh.membership",
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./src/assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "السماح للتطبيق بالوصول إلى صورك لرفع الوثائق."
+        }
+      ],
+      "expo-secure-store"
+    ],
+    "extra": {
+      "apiUrl": "https://membership.almerrikh-uae.com/api/v1"
+    }
+  }
+}

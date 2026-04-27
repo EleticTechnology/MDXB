@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "رفع المستندات" %}{% endblock %}
+
+{% block content %}
+<div class="card shadow">
+    <div class="card-header bg-brand-red">
+        <h4 class="mb-0">{% trans "رفع المستندات المطلوبة" %}</h4>
+    </div>
+    <div class="card-body">
+        <p>{% trans "ارفع جميع المستندات التالية. الصيغ المسموحة: JPG, PNG, PDF — الحد الأقصى 5 ميجابايت لكل ملف." %}</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="row g-3">
+                {% for field in form %}
+                    {% with doc_type=field.name %}
+                    <div class="col-md-6">
+                        <div class="doc-upload-box {% if existing_documents|length > 0 %}{% endif %}">
+                            <i class="bi bi-cloud-upload brand-red" style="font-size:2.5rem"></i>
+                            <h6 class="mt-2">{{ field.label }}</h6>
+                            {{ field }}
+                            {% for doc in existing_documents.values %}
+                                {% if doc.doc_type == doc_type %}
+                                    <small class="text-success d-block mt-2">
+                                        <i class="bi bi-check-circle"></i> {% trans "مرفوع بالفعل" %}
+                                    </small>
+                                {% endif %}
+                            {% endfor %}
+                            {{ field.errors }}
+                        </div>
+                    </div>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <i class="bi bi-info-circle"></i>
+                {% trans "بعد رفع جميع المستندات سيصلك إيميل بأن طلبك قيد المراجعة من قبل الإدارة." %}
+            </div>
+
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-2">{% trans "إرسال للمراجعة" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

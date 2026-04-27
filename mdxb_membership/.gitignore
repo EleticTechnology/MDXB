@@ -1,0 +1,41 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# Django
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+logs/
+local_settings.py
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Coverage / tests
+htmlcov/
+.coverage
+.tox/
+*.cover
+
+# Compiled translations
+*.mo
+
+# Celery
+celerybeat-schedule
+celerybeat.pid

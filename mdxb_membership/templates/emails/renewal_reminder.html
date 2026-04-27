@@ -1,0 +1,14 @@
+{% extends 'emails/_layout.html' %}
+{% block body %}
+<p>السلام عليكم {{ member.full_name_ar }}،</p>
+<p>تنبيه: بطاقة عضويتك ستنتهي صلاحيتها خلال <strong>{{ days_left }} يوم</strong>.</p>
+<div class="info-box">
+    <strong>رقم العضوية:</strong> {{ member.membership_number }}<br>
+    <strong>الرقم التسلسلي:</strong> {{ card.serial }}<br>
+    <strong>تاريخ الانتهاء:</strong> {{ card.expires_at }}
+</div>
+<p>يرجى استكمال سداد الرسوم لتجديد البطاقة.</p>
+<p style="text-align:center;margin:25px 0">
+    <a href="{{ site_url }}/dashboard/" class="btn">لوحة التحكم</a>
+</p>
+{% endblock %}

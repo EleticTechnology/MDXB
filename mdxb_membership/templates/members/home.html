@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load i18n static %}
+
+{% block content %}
+<div class="hero">
+    <img src="{% static 'images/logo.png' %}" alt="logo">
+    <h1>{{ SITE_NAME_AR }}</h1>
+    <p class="lead">{{ SITE_NAME_EN }}</p>
+    <div class="mt-4">
+        {% if user.is_authenticated %}
+            <a href="{% url 'members:dashboard' %}" class="btn btn-yellow btn-lg">{% trans "لوحة التحكم" %}</a>
+        {% else %}
+            <a href="{% url 'members:register' %}" class="btn btn-yellow btn-lg">{% trans "سجّل عضويتك الآن" %}</a>
+            <a href="{% url 'members:login' %}" class="btn btn-outline-light btn-lg ms-2">{% trans "دخول الأعضاء" %}</a>
+        {% endif %}
+    </div>
+</div>
+
+<section class="row mt-5 g-3">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-person-plus brand-red" style="font-size:3rem"></i>
+                <h5 class="mt-2">{% trans "1. التسجيل" %}</h5>
+                <p>{% trans "املأ بياناتك الشخصية وارفع المستندات المطلوبة." %}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-check brand-red" style="font-size:3rem"></i>
+                <h5 class="mt-2">{% trans "2. المراجعة" %}</h5>
+                <p>{% trans "تراجع الإدارة طلبك وتُصدر لك رقم عضوية فريد." %}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body text-center">
+                <i class="bi bi-credit-card-2-front brand-red" style="font-size:3rem"></i>
+                <h5 class="mt-2">{% trans "3. البطاقة" %}</h5>
+                <p>{% trans "ادفع رسوم العضوية واستلم بطاقتك بالبريد." %}</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

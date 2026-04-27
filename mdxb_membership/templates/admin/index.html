@@ -1,0 +1,22 @@
+{% extends "admin/index.html" %}
+{% load static i18n %}
+
+{% block content %}
+<div style="margin-bottom:24px;padding:20px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px">
+  <div style="display:flex;align-items:center;gap:16px">
+    <div style="font-size:32px">📊</div>
+    <div style="flex:1">
+      <h2 style="margin:0;color:#c8102e">لوحة الإدارة المتقدّمة</h2>
+      <p style="margin:6px 0 0;color:#6b7280">
+        مؤشرات الأداء، تقارير الأعضاء والإيرادات، الميزان السنوي، الموافقات النقدية، والتصدير إلى Excel.
+      </p>
+    </div>
+    <a href="{% url 'reports:dashboard' %}"
+       style="background:#c8102e;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600">
+      افتح لوحة المعلومات →
+    </a>
+  </div>
+</div>
+
+{{ block.super }}
+{% endblock %}

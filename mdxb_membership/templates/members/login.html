@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header bg-brand-red text-center">
+                <h4 class="mb-0">{% trans "دخول الأعضاء" %}</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">{% trans "البريد الإلكتروني أو كلمة المرور غير صحيحة." %}</div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">{% trans "البريد الإلكتروني" %}</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">{% trans "كلمة المرور" %}</label>
+                        {{ form.password }}
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100">{% trans "دخول" %}</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="{% url 'members:password_reset' %}" class="text-muted">{% trans "نسيت كلمة المرور؟" %}</a>
+                    <span class="mx-2">·</span>
+                    <a href="{% url 'members:register' %}">{% trans "تسجيل عضوية" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }</style>
+{% endblock %}

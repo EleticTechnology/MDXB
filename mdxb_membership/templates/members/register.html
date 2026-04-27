@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "تسجيل عضوية جديدة" %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-brand-red">
+                <h4 class="mb-0">{% trans "تسجيل عضوية جديدة" %}</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{% trans "املأ البيانات التالية بدقة. ستراجعها الإدارة قبل اعتماد العضوية." %}</p>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "البريد الإلكتروني" %} *</label>
+                            {{ form.email }}
+                            {{ form.email.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "الهاتف" %} *</label>
+                            {{ form.phone }}
+                            {{ form.phone.errors }}
+                            <small class="form-text text-muted">{% trans "بصيغة دولية مثل +971501234567" %}</small>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "كلمة المرور" %} *</label>
+                            {{ form.password1 }}
+                            {{ form.password1.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "تأكيد كلمة المرور" %} *</label>
+                            {{ form.password2 }}
+                            {{ form.password2.errors }}
+                        </div>
+
+                        <hr class="my-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "الاسم بالعربية" %} *</label>
+                            {{ form.full_name_ar }}
+                            {{ form.full_name_ar.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "الاسم بالإنجليزية" %}</label>
+                            {{ form.full_name_en }}
+                            {{ form.full_name_en.errors }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "تاريخ الميلاد" %} *</label>
+                            {{ form.date_of_birth }}
+                            {{ form.date_of_birth.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "الوظيفة" %} *</label>
+                            {{ form.occupation }}
+                            {{ form.occupation.errors }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">{% trans "العنوان" %} *</label>
+                            {{ form.address }}
+                            {{ form.address.errors }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "رقم الجواز" %} *</label>
+                            {{ form.passport_number }}
+                            {{ form.passport_number.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">{% trans "رقم الهوية الإماراتية" %} *</label>
+                            {{ form.emirates_id }}
+                            {{ form.emirates_id.errors }}
+                            <small class="form-text text-muted">784-XXXX-XXXXXXX-X</small>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <div class="form-check">
+                                {{ form.accept_terms }}
+                                <label class="form-check-label">{% trans "أوافق على شروط وأحكام الرابطة" %}</label>
+                                {{ form.accept_terms.errors }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-grid">
+                        <button type="submit" class="btn btn-brand btn-lg">{% trans "متابعة لرفع المستندات" %} →</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; }
+input[type=checkbox] { width: auto; }
+.errorlist { color: #d9534f; list-style: none; padding: 0; margin: 4px 0 0 0; font-size: .85rem; }
+</style>
+{% endblock %}

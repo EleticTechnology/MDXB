@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<div class="text-center py-5">
+    <i class="bi bi-x-circle text-warning" style="font-size:5rem"></i>
+    <h2 class="mt-3">{% trans "تم إلغاء عملية الدفع" %}</h2>
+    <a href="{% url 'payments:checkout' invoice.id %}" class="btn btn-brand">{% trans "حاول مرة أخرى" %}</a>
+    <a href="{% url 'members:dashboard' %}" class="btn btn-outline-secondary">{% trans "العودة" %}</a>
+</div>
+{% endblock %}

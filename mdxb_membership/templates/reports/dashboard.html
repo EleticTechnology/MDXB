@@ -1,0 +1,183 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}لوحة الإدارة | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card brand">
+    <div class="kpi-label">إجمالي الأعضاء</div>
+    <div class="kpi-value">{{ summary.total_members|intcomma }}</div>
+    <div class="kpi-sub">{{ summary.approved_members }} معتمد</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">طلبات قيد المراجعة</div>
+    <div class="kpi-value">{{ summary.pending_applications }}</div>
+    <div class="kpi-sub">يتطلب موافقة الإدارة</div>
+  </div>
+  <div class="kpi-card info">
+    <div class="kpi-label">دفعات نقدية معلّقة</div>
+    <div class="kpi-value">{{ summary.pending_cash_payments }}</div>
+    <div class="kpi-sub">يتطلب موافقة المسؤول المالي</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">إيرادات هذا الشهر</div>
+    <div class="kpi-value">{{ summary.revenue_this_month|floatformat:2|intcomma }} <small>AED</small></div>
+    <div class="kpi-sub">إجمالي: {{ summary.revenue_total|floatformat:2|intcomma }}</div>
+  </div>
+  <div class="kpi-card danger">
+    <div class="kpi-label">المتأخرات</div>
+    <div class="kpi-value">{{ summary.overdue_total|floatformat:2|intcomma }} <small>AED</small></div>
+    <div class="kpi-sub">{{ summary.overdue_count }} فاتورة</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">اشتراكات تلقائية فعّالة</div>
+    <div class="kpi-value">{{ summary.active_subscriptions }}</div>
+    <div class="kpi-sub">{{ summary.active_cards }} بطاقة فعّالة</div>
+  </div>
+</div>
+
+<div class="reports-row">
+  <div class="panel">
+    <div class="panel-actions">
+      <a class="btn outline" href="{% url 'reports:export_revenue' %}">تصدير Excel</a>
+    </div>
+    <h3>الإيرادات الشهرية (آخر ١٢ شهراً)</h3>
+    <canvas id="revenueChart" height="180"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="panel-actions">
+      <a class="btn outline" href="{% url 'reports:export_members' %}">تصدير Excel</a>
+    </div>
+    <h3>نمو الأعضاء (موافقات شهرية)</h3>
+    <canvas id="growthChart" height="180"></canvas>
+  </div>
+</div>
+
+<div class="reports-row">
+  <div class="panel">
+    <h3>طلبات بانتظار المراجعة</h3>
+    {% if pending_applications %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>الهاتف</th>
+          <th>الوثائق</th>
+          <th>الإرسال</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in pending_applications %}
+        <tr>
+          <td>{{ m.full_name_ar }}</td>
+          <td>{{ m.phone|default:"—" }}</td>
+          <td>
+            {% if m.docs == 5 %}
+              <span class="badge badge-success">٥/٥</span>
+            {% else %}
+              <span class="badge badge-warning">{{ m.docs }}/٥</span>
+            {% endif %}
+          </td>
+          <td>{{ m.submitted_at|date:"Y-m-d"|default:"—" }}</td>
+          <td>
+            <a class="btn" href="{% url 'admin:members_member_change' m.id %}">فتح</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">لا توجد طلبات معلّقة 🎉</div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <h3>دفعات نقدية بانتظار الموافقة</h3>
+    {% if pending_cash_payments %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>العضو</th>
+          <th>المبلغ</th>
+          <th>الفاتورة</th>
+          <th>التاريخ</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pending_cash_payments %}
+        <tr>
+          <td>{{ p.member__full_name_ar }}</td>
+          <td><strong>{{ p.amount }} {{ p.currency }}</strong></td>
+          <td>#{{ p.invoice__invoice_number }}</td>
+          <td>{{ p.created_at|date:"Y-m-d H:i" }}</td>
+          <td>
+            <a class="btn outline" href="{% url 'reports:cash_queue' %}">مراجعة</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">لا توجد دفعات معلّقة 💰</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  const labels = {{ revenue_labels|safe }};
+  const revenue = {{ revenue_values|safe }};
+  const expected = {{ expected_values|safe }};
+  const growthLabels = {{ growth_labels|safe }};
+  const growthValues = {{ growth_values|safe }};
+
+  new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'مُحصَّل',
+          data: revenue,
+          backgroundColor: '#c8102e',
+        },
+        {
+          label: 'مُصدَر',
+          data: expected,
+          backgroundColor: 'rgba(200,16,46,0.25)',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { beginAtZero: true } },
+    },
+  });
+
+  new Chart(document.getElementById('growthChart'), {
+    type: 'line',
+    data: {
+      labels: growthLabels,
+      datasets: [{
+        label: 'أعضاء جدد',
+        data: growthValues,
+        borderColor: '#c8102e',
+        backgroundColor: 'rgba(200,16,46,0.1)',
+        fill: true,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
+  });
+</script>
+
+{% endblock %}

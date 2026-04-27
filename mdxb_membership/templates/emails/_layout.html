@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: 'Tahoma', Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; color: #222; }
+.container { max-width: 600px; margin: auto; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.header { background: #c8102e; color: #fff; padding: 25px; text-align: center; }
+.header h1 { margin: 0; font-size: 22px; }
+.content { padding: 30px; line-height: 1.7; }
+.btn { display: inline-block; padding: 12px 24px; background: #c8102e; color: #fff !important; text-decoration: none; border-radius: 4px; font-weight: 600; }
+.footer { background: #333; color: #ccc; padding: 15px; text-align: center; font-size: 12px; }
+.info-box { background: #fff8e1; border-right: 4px solid #ffd100; padding: 12px 15px; margin: 15px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>{% block header %}رابطة المريخ بدبي والإمارات الشمالية{% endblock %}</h1>
+    </div>
+    <div class="content">
+        {% block body %}{% endblock %}
+    </div>
+    <div class="footer">
+        © {% now "Y" %} رابطة المريخ — هذه الرسالة تلقائية، لا ترد عليها.
+    </div>
+</div>
+</body>
+</html>

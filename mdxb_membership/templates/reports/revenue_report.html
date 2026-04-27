@@ -1,0 +1,135 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}تقرير الإيرادات | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="reports-toolbar">
+  <form method="get" style="display:flex;gap:8px;align-items:center">
+    <label>الفترة:</label>
+    <select name="months" onchange="this.form.submit()"
+            style="padding:6px 10px;border:1px solid #d1d5db;border-radius:4px">
+      <option value="3"  {% if months == 3 %}selected{% endif %}>٣ أشهر</option>
+      <option value="6"  {% if months == 6 %}selected{% endif %}>٦ أشهر</option>
+      <option value="12" {% if months == 12 %}selected{% endif %}>١٢ شهراً</option>
+      <option value="24" {% if months == 24 %}selected{% endif %}>٢٤ شهراً</option>
+      <option value="36" {% if months == 36 %}selected{% endif %}>٣٦ شهراً</option>
+    </select>
+  </form>
+  <span class="spacer"></span>
+  <a class="btn outline" href="{% url 'reports:export_revenue' %}?months={{ months }}">تصدير Excel</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card success">
+    <div class="kpi-label">إجمالي المُحصَّل</div>
+    <div class="kpi-value">{{ total_revenue|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card brand">
+    <div class="kpi-label">إجمالي المُصدَر</div>
+    <div class="kpi-value">{{ total_expected|floatformat:2|intcomma }} <small>AED</small></div>
+  </div>
+  <div class="kpi-card info">
+    <div class="kpi-label">نسبة التحصيل</div>
+    <div class="kpi-value">{{ avg_collection }}%</div>
+  </div>
+</div>
+
+<div class="reports-row">
+  <div class="panel">
+    <h3>الإيرادات الشهرية</h3>
+    <canvas id="revChart" height="200"></canvas>
+  </div>
+  <div class="panel">
+    <h3>توزيع طرق الدفع</h3>
+    <canvas id="methChart" height="200"></canvas>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>تفاصيل الأشهر</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>الشهر</th>
+        <th>عدد الفواتير المدفوعة</th>
+        <th>المُحصَّل</th>
+        <th>المُصدَر</th>
+        <th>نسبة التحصيل</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.month }}</strong></td>
+        <td>{{ r.count }}</td>
+        <td>{{ r.revenue|floatformat:2|intcomma }} AED</td>
+        <td>{{ r.expected|floatformat:2|intcomma }} AED</td>
+        <td>
+          <span class="badge
+            {% if r.collection_rate >= 90 %}badge-success
+            {% elif r.collection_rate >= 60 %}badge-warning
+            {% else %}badge-danger{% endif %}">
+            {{ r.collection_rate }}%
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="margin-top:24px">
+  <h3>طرق الدفع</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>الطريقة</th>
+        <th>عدد المعاملات</th>
+        <th>الإجمالي</th>
+        <th>النسبة</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in methods %}
+      <tr>
+        <td>{{ m.method_display }}</td>
+        <td>{{ m.count }}</td>
+        <td><strong>{{ m.total|floatformat:2|intcomma }} AED</strong></td>
+        <td>{{ m.percent }}%</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty-state">لا توجد دفعات في هذه الفترة</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [
+        { label: 'مُحصَّل', data: {{ chart_revenue|safe }}, backgroundColor: '#c8102e' },
+        { label: 'مُصدَر', data: {{ chart_expected|safe }}, backgroundColor: 'rgba(200,16,46,0.25)' }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
+  });
+
+  new Chart(document.getElementById('methChart'), {
+    type: 'doughnut',
+    data: {
+      labels: {{ methods_labels|safe }},
+      datasets: [{
+        data: {{ methods_values|safe }},
+        backgroundColor: ['#c8102e','#0284c7','#16a34a','#f59e0b','#6b7280']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
+  });
+</script>
+
+{% endblock %}

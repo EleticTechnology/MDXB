@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<div class="text-center py-5">
+    <i class="bi bi-check-circle-fill text-success" style="font-size:6rem"></i>
+    <h2 class="mt-3">{% trans "تم تفعيل اشتراكك بنجاح" %}</h2>
+    <p class="lead">{% trans "ستُخصم رسوم العضوية تلقائياً من بطاقتك كل شهر." %}</p>
+    <a href="{% url 'members:dashboard' %}" class="btn btn-brand btn-lg mt-3">
+        {% trans "العودة للوحة التحكم" %}
+    </a>
+</div>
+{% endblock %}

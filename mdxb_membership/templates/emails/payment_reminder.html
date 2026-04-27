@@ -1,0 +1,15 @@
+{% extends 'emails/_layout.html' %}
+{% block body %}
+<p>السلام عليكم {{ member.full_name_ar }}،</p>
+<p>هذا تذكير بأن هناك فاتورة عضوية شهرية مستحقة عليك:</p>
+<div class="info-box">
+    <strong>رقم الفاتورة:</strong> {{ invoice.invoice_number }}<br>
+    <strong>الفترة:</strong> {{ invoice.period_year }}/{{ invoice.period_month }}<br>
+    <strong>المبلغ:</strong> {{ invoice.amount }} {{ invoice.currency }}<br>
+    <strong>تاريخ الاستحقاق:</strong> {{ invoice.due_date }}
+</div>
+<p style="text-align:center;margin:25px 0">
+    <a href="{{ site_url }}/payments/checkout/{{ invoice.id }}/" class="btn">السداد الآن</a>
+</p>
+<p>شكراً لانتمائك للرابطة.</p>
+{% endblock %}

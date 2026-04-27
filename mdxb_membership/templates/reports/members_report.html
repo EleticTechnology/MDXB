@@ -1,0 +1,86 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}تقرير الأعضاء | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="reports-toolbar">
+  <strong>{{ total }} عضو</strong>
+  <span class="spacer"></span>
+  <form method="get" style="display:flex;gap:8px;align-items:center">
+    <select name="status" onchange="this.form.submit()"
+            style="padding:6px 10px;border:1px solid #d1d5db;border-radius:4px">
+      <option value="">— جميع الحالات —</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}"
+                {% if value == current_status %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </form>
+  <a class="btn outline" href="{% url 'reports:export_members' %}">تصدير Excel</a>
+</div>
+
+<div class="kpi-grid">
+  {% for s in by_status %}
+  <div class="kpi-card
+    {% if s.status == 'approved' %}success
+    {% elif s.status == 'pending' %}warning
+    {% elif s.status == 'rejected' %}danger
+    {% else %}brand{% endif %}">
+    <div class="kpi-label">{{ s.label }}</div>
+    <div class="kpi-value">{{ s.n|intcomma }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <h3>قائمة الأعضاء {% if current_status %}({{ current_status }}){% endif %}</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>رقم العضوية</th>
+        <th>الاسم</th>
+        <th>البريد</th>
+        <th>الهاتف</th>
+        <th>الحالة</th>
+        <th>تاريخ الإرسال</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td><strong>{{ m.membership_number|default:"—" }}</strong></td>
+        <td>{{ m.full_name_ar }}</td>
+        <td><small>{{ m.user.email }}</small></td>
+        <td>{{ m.phone|default:"—" }}</td>
+        <td>
+          <span class="badge
+            {% if m.status == 'approved' %}badge-success
+            {% elif m.status == 'pending' %}badge-warning
+            {% elif m.status == 'rejected' %}badge-danger
+            {% else %}badge-neutral{% endif %}">
+            {{ m.get_status_display }}
+          </span>
+        </td>
+        <td>{{ m.submitted_at|date:"Y-m-d"|default:"—" }}</td>
+        <td>
+          <a class="btn outline" href="{% url 'admin:members_member_change' m.id %}">عرض</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty-state">لا توجد بيانات</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if total > 500 %}
+    <p style="margin-top:12px;color:#9ca3af;text-align:center">
+      عُرض ٥٠٠ من أصل {{ total|intcomma }} — استخدم التصدير لرؤية الكل.
+    </p>
+  {% endif %}
+</div>
+
+{% endblock %}

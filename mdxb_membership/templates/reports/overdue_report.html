@@ -1,0 +1,118 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}تقرير المتأخرات | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="reports-toolbar">
+  <span class="spacer"></span>
+  <a class="btn outline" href="{% url 'reports:export_overdue' %}">تصدير Excel</a>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card danger">
+    <div class="kpi-label">إجمالي المتأخرات</div>
+    <div class="kpi-value">{{ analysis.total_amount|floatformat:2|intcomma }} <small>AED</small></div>
+    <div class="kpi-sub">{{ analysis.total_count }} فاتورة</div>
+  </div>
+  {% for r in analysis.rows %}
+  <div class="kpi-card
+    {% if forloop.counter == 1 %}warning
+    {% elif forloop.counter == 2 %}warning
+    {% elif forloop.counter == 3 %}danger
+    {% else %}danger{% endif %}">
+    <div class="kpi-label">{{ r.label }}</div>
+    <div class="kpi-value">{{ r.amount|floatformat:2|intcomma }} <small>AED</small></div>
+    <div class="kpi-sub">{{ r.count }} فاتورة</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="reports-row">
+  <div class="panel">
+    <h3>توزيع المتأخرات حسب فترة التأخير</h3>
+    <canvas id="agingChart" height="220"></canvas>
+  </div>
+  <div class="panel">
+    <h3>الأعضاء الأعلى متأخرات</h3>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>العضو</th>
+          <th>عدد الفواتير</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members|slice:":15" %}
+        <tr>
+          <td>
+            <a href="{% url 'admin:members_member_change' m.id %}">
+              {{ m.full_name_ar }}
+            </a>
+            <br><small style="color:#9ca3af">#{{ m.membership_number|default:"—" }}</small>
+          </td>
+          <td>{{ m.overdue_count }}</td>
+          <td><strong>{{ m.overdue_amount|floatformat:2|intcomma }}</strong></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="empty-state">لا توجد متأخرات 🎉</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>كل الأعضاء المتأخرين ({{ members|length }})</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>رقم العضوية</th>
+        <th>الاسم</th>
+        <th>الهاتف</th>
+        <th>عدد الفواتير</th>
+        <th>الإجمالي</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ m.membership_number|default:"—" }}</td>
+        <td>{{ m.full_name_ar }}</td>
+        <td>{{ m.phone|default:"—" }}</td>
+        <td>{{ m.overdue_count }}</td>
+        <td><strong style="color:#dc2626">{{ m.overdue_amount|floatformat:2|intcomma }} AED</strong></td>
+        <td>
+          <a class="btn outline" href="{% url 'admin:members_member_change' m.id %}">عرض</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-state">لا توجد متأخرات</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  new Chart(document.getElementById('agingChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ aging_labels|safe }},
+      datasets: [{
+        label: 'AED',
+        data: {{ aging_values|safe }},
+        backgroundColor: ['#fde68a','#fbbf24','#f97316','#dc2626'],
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true } },
+    },
+  });
+</script>
+
+{% endblock %}

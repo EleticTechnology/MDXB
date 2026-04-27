@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "الدفع" %} - {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow">
+            <div class="card-header bg-brand-red"><h4 class="mb-0">{% trans "إتمام الدفع" %}</h4></div>
+            <div class="card-body">
+                <h5>{% trans "تفاصيل الفاتورة" %}</h5>
+                <table class="table">
+                    <tr><th>{% trans "رقم الفاتورة" %}</th><td>{{ invoice.invoice_number }}</td></tr>
+                    <tr><th>{% trans "الفترة" %}</th><td>{{ invoice.period_year }}/{{ invoice.period_month|stringformat:"02d" }}</td></tr>
+                    <tr><th>{% trans "الوصف" %}</th><td>{{ invoice.description }}</td></tr>
+                    <tr><th>{% trans "تاريخ الاستحقاق" %}</th><td>{{ invoice.due_date }}</td></tr>
+                    <tr class="table-warning"><th>{% trans "المبلغ" %}</th><td><strong>{{ invoice.amount }} {{ invoice.currency }}</strong></td></tr>
+                </table>
+
+                <hr>
+                <h5>{% trans "اختر طريقة الدفع" %}</h5>
+                <div class="row g-3 mt-2">
+                    <div class="col-md-6">
+                        <button id="stripe-btn" class="btn btn-brand w-100 py-3">
+                            <i class="bi bi-credit-card"></i><br>
+                            <strong>{% trans "بطاقة ائتمان (Stripe)" %}</strong><br>
+                            <small>{% trans "تأكيد فوري" %}</small>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <form method="post" action="{% url 'payments:request_cash' invoice.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-yellow w-100 py-3">
+                                <i class="bi bi-cash-coin"></i><br>
+                                <strong>{% trans "نقداً" %}</strong><br>
+                                <small>{% trans "بموافقة المسؤول المالي" %}</small>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+const stripe = Stripe('{{ stripe_pk }}');
+document.getElementById('stripe-btn').addEventListener('click', async () => {
+    const res = await fetch('{% url "payments:create_stripe_session" invoice.id %}', {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'}
+    });
+    const data = await res.json();
+    if (data.url) window.location = data.url;
+    else alert('{% trans "تعذّر بدء عملية الدفع" %}');
+});
+</script>
+{% endblock %}

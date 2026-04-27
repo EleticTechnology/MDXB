@@ -1,0 +1,12 @@
+{% extends 'emails/_layout.html' %}
+{% block body %}
+<p>السلام عليكم {{ member.full_name_ar }}،</p>
+<p>تعذّر خصم رسوم اشتراكك الشهري من بطاقتك.</p>
+<div class="info-box">
+    قد يكون السبب: انتهاء صلاحية البطاقة، رصيد غير كافٍ، أو رفض من البنك.
+    سيحاول النظام تلقائياً مرة أخرى خلال أيام، لكن يفضّل تحديث بطاقتك الآن.
+</div>
+<p style="text-align:center;margin:25px 0">
+    <a href="{{ site_url }}/payments/subscribe/portal/" class="btn">تحديث بطاقة الدفع</a>
+</p>
+{% endblock %}

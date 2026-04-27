@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow text-center">
+            <div class="card-body py-5">
+                {% if member.status == 'pending' %}
+                    <i class="bi bi-hourglass-split brand-red" style="font-size:5rem"></i>
+                    <h3 class="mt-3">{% trans "طلبك قيد المراجعة" %}</h3>
+                    <p class="text-muted">{% trans "ستراجع الإدارة طلبك خلال أيام عمل وستصلك رسالة بالنتيجة." %}</p>
+                {% elif member.status == 'approved' %}
+                    <i class="bi bi-check-circle text-success" style="font-size:5rem"></i>
+                    <h3 class="mt-3">{% trans "تمت الموافقة على عضويتك!" %}</h3>
+                    <p class="lead">{% trans "رقم العضوية:" %} <strong>{{ member.membership_number }}</strong></p>
+                    <a href="{% url 'members:dashboard' %}" class="btn btn-brand btn-lg mt-3">{% trans "إكمال التسجيل والدفع" %}</a>
+                {% elif member.status == 'rejected' %}
+                    <i class="bi bi-x-circle text-danger" style="font-size:5rem"></i>
+                    <h3 class="mt-3">{% trans "تم رفض الطلب" %}</h3>
+                    {% if member.rejection_reason %}
+                        <div class="alert alert-warning">{{ member.rejection_reason }}</div>
+                    {% endif %}
+                    <p class="text-muted">{% trans "للاستفسار راسل إدارة الرابطة." %}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

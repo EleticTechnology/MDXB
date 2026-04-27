@@ -1,0 +1,11 @@
+السلام عليكم {{ member.full_name_ar }}،
+
+تنبيه: بطاقة عضويتك ستنتهي صلاحيتها خلال {{ days_left }} يوم.
+
+رقم العضوية: {{ member.membership_number }}
+الرقم التسلسلي: {{ card.serial }}
+تاريخ الانتهاء: {{ card.expires_at }}
+
+يرجى استكمال سداد الرسوم لتجديد البطاقة.
+
+لوحة التحكم: {{ site_url }}/dashboard/

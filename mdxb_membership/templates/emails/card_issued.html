@@ -1,0 +1,15 @@
+{% extends 'emails/_layout.html' %}
+{% block body %}
+<p>تهانينا {{ member.full_name_ar }}،</p>
+<p>تم إصدار بطاقة عضويتك في رابطة المريخ بدبي والإمارات الشمالية وأرفقناها لك في هذه الرسالة.</p>
+<div class="info-box">
+    <strong>رقم العضوية:</strong> {{ member.membership_number }}<br>
+    <strong>الرقم التسلسلي للبطاقة:</strong> {{ card.serial }}<br>
+    <strong>الصلاحية حتى:</strong> {{ card.expires_at }}
+</div>
+<p>يمكنك أيضاً تحميل البطاقة من لوحة التحكم على المنصة.</p>
+<p style="text-align:center;margin:25px 0">
+    <a href="{{ site_url }}/dashboard/" class="btn">عرض لوحة التحكم</a>
+</p>
+<p>مع أطيب التحيات،<br>إدارة الرابطة</p>
+{% endblock %}

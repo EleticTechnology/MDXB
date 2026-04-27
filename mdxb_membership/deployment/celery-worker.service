@@ -1,0 +1,21 @@
+# /etc/systemd/system/mdxb-celery-worker.service
+[Unit]
+Description=MDXB Membership - Celery Worker
+After=network.target redis.service
+
+[Service]
+Type=forking
+User=mdxb
+Group=mdxb
+WorkingDirectory=/opt/mdxb-membership
+EnvironmentFile=/opt/mdxb-membership/.env
+ExecStart=/opt/mdxb-membership/venv/bin/celery -A config worker \
+    --detach --loglevel=info \
+    --logfile=/var/log/mdxb/celery-worker.log \
+    --pidfile=/run/mdxb-membership/celery-worker.pid
+ExecStop=/bin/kill -s TERM $MAINPID
+Restart=on-failure
+RuntimeDirectory=mdxb-membership
+
+[Install]
+WantedBy=multi-user.target

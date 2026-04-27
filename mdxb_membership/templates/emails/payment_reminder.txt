@@ -1,0 +1,12 @@
+السلام عليكم {{ member.full_name_ar }}،
+
+هذا تذكير بأن هناك فاتورة عضوية شهرية مستحقة عليك:
+
+رقم الفاتورة: {{ invoice.invoice_number }}
+الفترة: {{ invoice.period_year }}/{{ invoice.period_month }}
+المبلغ: {{ invoice.amount }} {{ invoice.currency }}
+تاريخ الاستحقاق: {{ invoice.due_date }}
+
+السداد الآن: {{ site_url }}/payments/checkout/{{ invoice.id }}/
+
+شكراً لانتمائك للرابطة.

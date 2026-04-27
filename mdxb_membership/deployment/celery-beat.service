@@ -1,0 +1,19 @@
+# /etc/systemd/system/mdxb-celery-beat.service
+[Unit]
+Description=MDXB Membership - Celery Beat (periodic scheduler)
+After=network.target redis.service
+
+[Service]
+Type=simple
+User=mdxb
+Group=mdxb
+WorkingDirectory=/opt/mdxb-membership
+EnvironmentFile=/opt/mdxb-membership/.env
+ExecStart=/opt/mdxb-membership/venv/bin/celery -A config beat \
+    --loglevel=info \
+    --logfile=/var/log/mdxb/celery-beat.log \
+    --scheduler django_celery_beat.schedulers:DatabaseScheduler
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

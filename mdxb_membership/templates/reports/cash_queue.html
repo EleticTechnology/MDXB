@@ -1,0 +1,71 @@
+{% extends "reports/_base.html" %}
+{% load humanize %}
+
+{% block title %}الموافقات النقدية | {{ block.super }}{% endblock %}
+
+{% block report_content %}
+
+<div class="reports-toolbar">
+  <strong>{{ count }} دفعة بانتظار الموافقة</strong>
+</div>
+
+<div class="panel">
+  <h3>طابور المسؤول المالي</h3>
+  {% if rows %}
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>التاريخ</th>
+        <th>العضو</th>
+        <th>الفاتورة</th>
+        <th>المبلغ</th>
+        <th>المرجع</th>
+        <th>المستلم</th>
+        <th>ملاحظات</th>
+        <th>الإجراء</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in rows %}
+      <tr>
+        <td>{{ p.created_at|date:"Y-m-d H:i" }}</td>
+        <td>
+          <a href="{% url 'admin:members_member_change' p.member__id %}">
+            {{ p.member__full_name_ar }}
+          </a>
+          <br><small style="color:#9ca3af">#{{ p.member__membership_number|default:"—" }}</small>
+        </td>
+        <td>#{{ p.invoice__invoice_number }}</td>
+        <td><strong>{{ p.amount }} {{ p.currency }}</strong></td>
+        <td>{{ p.cash_reference|default:"—" }}</td>
+        <td>{{ p.cash_received_by|default:"—" }}</td>
+        <td><small>{{ p.notes|default:""|truncatechars:60 }}</small></td>
+        <td style="white-space:nowrap">
+          <form method="post" action="{% url 'reports:approve_cash' p.id %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn success"
+                    onclick="return confirm('تأكيد الموافقة على هذه الدفعة؟')">
+              ✓ موافقة
+            </button>
+          </form>
+          <form method="post" action="{% url 'reports:reject_cash' p.id %}" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="btn danger"
+                    onclick="return confirm('تأكيد رفض هذه الدفعة؟')">
+              ✗ رفض
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    لا توجد دفعات بانتظار الموافقة 💰<br>
+    <small>سيظهر هنا أي دفعة نقدية يطلب العضو من الإدارة الموافقة عليها.</small>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

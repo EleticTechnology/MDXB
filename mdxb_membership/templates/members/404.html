@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 style="font-size:6rem" class="brand-red">404</h1>
+    <p class="lead">{% trans "الصفحة غير موجودة" %}</p>
+    <a href="/" class="btn btn-brand">{% trans "العودة للرئيسية" %}</a>
+</div>
+{% endblock %}

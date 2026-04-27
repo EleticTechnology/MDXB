@@ -1,0 +1,29 @@
+# /etc/systemd/system/mdxb-gunicorn.service
+[Unit]
+Description=MDXB Membership - Gunicorn (Django WSGI)
+After=network.target postgresql.service
+Requires=mdxb-gunicorn.socket
+
+[Service]
+Type=notify
+User=mdxb
+Group=mdxb
+RuntimeDirectory=mdxb-membership
+WorkingDirectory=/opt/mdxb-membership
+EnvironmentFile=/opt/mdxb-membership/.env
+ExecStart=/opt/mdxb-membership/venv/bin/gunicorn \
+    --workers 4 \
+    --threads 2 \
+    --timeout 60 \
+    --bind unix:/run/mdxb-membership/gunicorn.sock \
+    --access-logfile /var/log/mdxb/access.log \
+    --error-logfile  /var/log/mdxb/error.log \
+    config.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=30
+PrivateTmp=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
